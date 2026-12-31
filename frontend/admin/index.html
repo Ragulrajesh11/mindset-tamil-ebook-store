@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard – Mindset Tamil</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/png" href="/assets/images/favicon-english.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Noto+Sans+Tamil:wght@400;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/styles.css" />
+  <style>
+    .admin-topbar { background: var(--navy); color: var(--white); padding: 14px 0; border-bottom: 3px solid var(--gold); }
+    .admin-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin: 24px 0; }
+    .stat-box { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+    .stat-box small { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.75rem; }
+    .stat-box strong { display: block; font-size: 1.75rem; color: var(--navy); margin-top: 4px; }
+    .admin-table { width: 100%; border-collapse: collapse; background: var(--white); border-radius: 12px; overflow: hidden; font-size: 0.86rem; }
+    .admin-table th, .admin-table td { padding: 12px 14px; border-bottom: 1px solid var(--border-light); text-align: left; }
+    .admin-table th { background: var(--navy); color: var(--white); }
+    .badge-paid { background: #E6F7F0; color: var(--success); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+    .badge-failed { background: #FDECEC; color: var(--danger); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+    .badge-created { background: #F1F4FA; color: var(--muted); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+    @media (max-width: 900px) { .admin-stats { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="admin-topbar">
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="background:#FFF;padding:6px 12px;border-radius:10px;">
+          <img src="/assets/images/logo-english.png" alt="Mindset Tamil" style="height:40px;" />
+        </div>
+        <strong>Admin Control Center</strong>
+      </div>
+      <button id="adminLogoutBtn" class="btn btn-gold btn-sm" style="display:none;">Logout</button>
+    </div>
+  </div>
+
+  <main class="container" style="padding:32px 20px;">
+    <div id="adminLoginCard" class="status-box" style="max-width:440px;text-align:left;">
+      <h2 style="margin-bottom:8px;">Admin Sign In</h2>
+      <p style="font-size:0.9rem;">Sign in to manage ebooks, PDF files, pricing, and orders.</p>
+      <div id="loginAlert" class="alert"></div>
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <label>Admin Email</label>
+          <input type="email" id="adminEmail" class="form-control" value="hello.mindsettamil@gmail.com" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="adminPassword" class="form-control" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Access Dashboard</button>
+      </form>
+    </div>
+
+    <div id="adminWorkspace" style="display:none;">
+      <div class="admin-stats">
+        <div class="stat-box"><small>Total Revenue</small><strong id="statRevenue">₹0</strong></div>
+        <div class="stat-box"><small>Paid Orders</small><strong id="statPaid">0</strong></div>
+        <div class="stat-box"><small>Tamil / English Split</small><strong id="statSplit">0 / 0</strong></div>
+        <div class="stat-box"><small>PDF Downloads</small><strong id="statDownloads">0</strong></div>
+      </div>
+
+      <div id="adminActionAlert" class="alert"></div>
+
+      <div class="editorial-card" style="margin-bottom:28px;">
+        <h2>Product & Bilingual Content Management</h2>
+        <form id="updateEbookForm">
+          <input type="hidden" id="editSlug" />
+          <div class="grid-2">
+            <div class="form-group">
+              <label>Tamil Title</label>
+              <input type="text" id="editTitleTa" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>English Title</label>
+              <input type="text" id="editTitleEn" class="form-control" required />
+            </div>
+            <div class="form-group">
+              <label>Tamil Description</label>
+              <textarea id="editDescTa" class="form-control" rows="4" required></textarea>
+            </div>
+            <div class="form-group">
+              <label>English Description</label>
+              <textarea id="editDescEn" class="form-control" rows="4" required></textarea>
+            </div>
+            <div class="form-group">
+              <label>Selling Price (INR ₹)</label>
+              <input type="number" id="editPrice" class="form-control" min="1" required />
+            </div>
+            <div class="form-group">
+              <label>MRP / Strike Price (INR ₹)</label>
+              <input type="number" id="editOrigPrice" class="form-control" min="1" />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Product & Price Changes</button>
+        </form>
+
+        <hr style="margin:28px 0;border:none;border-top:1px solid var(--border);" />
+        <h3>Upload Private Ebook PDFs (Stored Outside Public Webroot)</h3>
+        <div class="grid-2" style="margin-top:14px;">
+          <form id="uploadTaForm" class="editorial-card" style="background:var(--cream);">
+            <strong>Tamil Edition PDF (தமிழ்)</strong>
+            <p id="statusPdfTa" style="font-size:0.84rem;margin:6px 0 12px;"></p>
+            <input type="file" id="filePdfTa" accept="application/pdf,.pdf" class="form-control" required />
+            <button type="submit" class="btn btn-navy btn-sm" style="margin-top:10px;">Upload Tamil PDF</button>
+          </form>
+          <form id="uploadEnForm" class="editorial-card" style="background:var(--cream);">
+            <strong>English Edition PDF</strong>
+            <p id="statusPdfEn" style="font-size:0.84rem;margin:6px 0 12px;"></p>
+            <input type="file" id="filePdfEn" accept="application/pdf,.pdf" class="form-control" required />
+            <button type="submit" class="btn btn-navy btn-sm" style="margin-top:10px;">Upload English PDF</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="editorial-card">
+        <h2>Orders, Payment Verification & Download Activity</h2>
+        <div style="overflow-x:auto;">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Edition</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Razorpay Payment ID</th>
+                <th>Downloads</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const TOKEN_KEY = 'mt_admin_jwt';
+    const getToken = () => sessionStorage.getItem(TOKEN_KEY);
+
+    function showToast(msg, ok = true) {
+      const box = document.getElementById('adminActionAlert');
+      box.textContent = msg;
+      box.className = `alert ${ok ? 'alert-success' : 'alert-error'} show`;
+    }
+
+    async function loadDashboard() {
+      const token = getToken();
+      if (!token) return;
+
+      const [dashRes, ordersRes] = await Promise.all([
+        fetch('/api/admin/dashboard', { headers: { Authorization: `Bearer ${token}` } }),
+        fetch('/api/admin/orders', { headers: { Authorization: `Bearer ${token}` } })
+      ]);
+
+      if (dashRes.status === 401) {
+        sessionStorage.removeItem(TOKEN_KEY);
+        location.reload();
+        return;
+      }
+
+      const dash = await dashRes.json();
+      const ordData = await ordersRes.json();
+
+      document.getElementById('adminLoginCard').style.display = 'none';
+      document.getElementById('adminWorkspace').style.display = 'block';
+      document.getElementById('adminLogoutBtn').style.display = 'inline-flex';
+
+      document.getElementById('statRevenue').textContent = `₹${dash.stats.totalRevenue}`;
+      document.getElementById('statPaid').textContent = dash.stats.paidCount;
+      document.getElementById('statSplit').textContent = `${dash.stats.tamilSales} TA / ${dash.stats.englishSales} EN`;
+      document.getElementById('statDownloads').textContent = dash.stats.totalDownloads;
+
+      if (dash.ebooks && dash.ebooks.length) {
+        const b = dash.ebooks[0];
+        document.getElementById('editSlug').value = b.slug;
+        document.getElementById('editTitleTa').value = b.titleTa;
+        document.getElementById('editTitleEn').value = b.titleEn;
+        document.getElementById('editDescTa').value = b.descriptionTa;
+        document.getElementById('editDescEn').value = b.descriptionEn;
+        document.getElementById('editPrice').value = b.priceInr;
+        document.getElementById('editOrigPrice').value = b.originalPriceInr || 199;
+        document.getElementById('statusPdfTa').textContent = b.pdfFileTa ? `Active: ${b.pdfFileTa}` : 'Not uploaded yet';
+        document.getElementById('statusPdfEn').textContent = b.pdfFileEn ? `Active: ${b.pdfFileEn}` : 'Not uploaded yet';
+      }
+
+      const tbody = document.getElementById('adminOrdersBody');
+      tbody.innerHTML = (ordData.orders || []).map((o) => `
+        <tr>
+          <td><strong>${o.orderNumber}</strong></td>
+          <td>${o.customerName}<br><small>${o.customerEmail}</small></td>
+          <td>${o.language === 'ta' ? 'Tamil (TA)' : 'English (EN)'}</td>
+          <td>₹${o.amountInr}</td>
+          <td><span class="badge-${o.status}">${o.status.toUpperCase()}</span></td>
+          <td>${o.razorpayPaymentId || '-'}</td>
+          <td>${o.downloadCount} / ${o.maxDownloads}</td>
+          <td>${new Date(o.createdAt).toLocaleString()}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        const box = document.getElementById('loginAlert');
+        box.textContent = data.message || 'Login failed';
+        box.className = 'alert alert-error show';
+        return;
+      }
+      sessionStorage.setItem(TOKEN_KEY, data.token);
+      loadDashboard();
+    });
+
+    document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+      sessionStorage.removeItem(TOKEN_KEY);
+      location.reload();
+    });
+
+    document.getElementById('updateEbookForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const slug = document.getElementById('editSlug').value;
+      const res = await fetch(`/api/admin/ebooks/${slug}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
+        body: JSON.stringify({
+          titleTa: document.getElementById('editTitleTa').value,
+          titleEn: document.getElementById('editTitleEn').value,
+          descriptionTa: document.getElementById('editDescTa').value,
+          descriptionEn: document.getElementById('editDescEn').value,
+          priceInr: Number(document.getElementById('editPrice').value),
+          originalPriceInr: Number(document.getElementById('editOrigPrice').value)
+        })
+      });
+      const data = await res.json();
+      showToast(data.message, data.success);
+    });
+
+    async function handlePdfUpload(lang, fileInputId) {
+      const slug = document.getElementById('editSlug').value;
+      const fileInput = document.getElementById(fileInputId);
+      if (!fileInput.files.length) return;
+      const fd = new FormData();
+      fd.append('language', lang);
+      fd.append('pdf', fileInput.files[0]);
+
+      const res = await fetch(`/api/admin/ebooks/${slug}/upload-pdf`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${getToken()}` },
+        body: fd
+      });
+      const data = await res.json();
+      showToast(data.message, data.success);
+      if (data.success) loadDashboard();
+    }
+
+    document.getElementById('uploadTaForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      handlePdfUpload('ta', 'filePdfTa');
+    });
+    document.getElementById('uploadEnForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      handlePdfUpload('en', 'filePdfEn');
+    });
+
+    if (getToken()) loadDashboard();
+  </script>
+</body>
+</html>
